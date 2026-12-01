@@ -1,39 +1,27 @@
-# StyleSphere CDP
+<p align="center">
+  <img src="docs/assets/banner.png" alt="StyleSphere CDP: a composable customer data platform for a fictional fashion retailer" width="100%">
+</p>
 
-A composable customer data platform (CDP) for a fictional fashion retailer.
-Scope: B2C only (web store and physical shops). All data is synthetic.
+<p align="center">
+  <a href="https://github.com/stvnn/stylesphere-cdp/actions/workflows/ci.yml"><img src="https://github.com/stvnn/stylesphere-cdp/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+  <img src="https://img.shields.io/badge/license-MIT-2DD4BF" alt="License MIT">
+  <img src="https://img.shields.io/badge/data-100%25%20synthetic-818CF8" alt="Synthetic data only">
+  <img src="https://img.shields.io/badge/status-work%20in%20progress-F472B6" alt="Work in progress">
+</p>
 
-## Goal
+**StyleSphere CDP** is a customer data platform (CDP) built end to end with open source tools, in public, for a fictional fashion retailer. B2C only: a web store and physical shops. All data is synthetic.
 
-Build the core CDP notions end to end with open source tools, then mirror the same data model in a Salesforce Developer Edition org (Data 360, Agentforce).
+Every phase ends with a **gate**: a short list of checks that must pass, with evidence (command output or a CI run). No evidence, no progress.
 
-## Stack
+## Why this project
 
-| Layer | Tool |
-|---|---|
-| CRM | Twenty (self-hosted, Docker) |
-| Warehouse | PostgreSQL |
-| Transformation | dbt OSS |
-| Identity resolution | SQL (deterministic rules, pg_trgm, levenshtein) |
-| Reverse ETL | Python scripts calling the Twenty REST API |
-| BI | Power BI Desktop |
-| AI agent | Claude, connected through MCP |
-| CI | GitHub Actions |
-
-## Status
-
-| Phase | Content | Status |
-|---|---|---|
-| 0 | Repository, CI, secrets hygiene | Done |
-| 1 | Docker: Postgres and Twenty | In progress |
-| 2 | Synthetic data into `raw` | Not started |
-| 3 | dbt models, identity, marts, tests | Not started |
-| 4 | Reverse ETL and Power BI | Not started |
-| 5 | Salesforce org and AI agent | Not started |
+- **Reproducible.** A third party can run it locally with Docker, without a vendor license.
+- **Measured.** Identity resolution will be scored against a ground truth table (precision and recall). Claims in this repository come with a number or a link.
+- **Comparable.** The same data model is later mirrored in a Salesforce Developer Edition org (Data 360, Agentforce), to compare the two approaches on the same questions.
 
 ## Architecture
 
-Solid lines exist today (phase 1). Dashed lines are planned in later phases.
+Solid lines exist today. Dashed lines are planned in later phases.
 
 ```mermaid
 flowchart LR
@@ -60,27 +48,120 @@ flowchart LR
   agent["MCP server and Claude agent<br/>(phase 5)"] -.->|"role reader"| marts
 ```
 
-Two Postgres roles on the warehouse: the writer owns the four schemas and is used by the generator and dbt. The reader can only select from `marts` and is used by Power BI and the agent.
+Two Postgres roles on the warehouse. The **writer** owns the four schemas and is used by the generator and dbt. The **reader** can only select from `marts` and is used by Power BI and the agent.
+
+## Status
+
+| Phase | Content | Status |
+|---|---|---|
+| 0 | Repository, CI, secrets hygiene | ✅ Gate 0 passed |
+| 1 | Docker: Postgres warehouse and Twenty CRM, REST API collection | ✅ Gate 1 passed |
+| 2 | Synthetic data with ground truth, loaded into `raw` | ⏭️ Next |
+| 3 | dbt models, identity resolution, marts, tests | ⬜ Planned |
+| 4 | Reverse ETL to the CRM, Power BI report | ⬜ Planned |
+| 5 | Salesforce org mirror, MCP server and AI agent | ⬜ Planned |
+
+## Proof, not promises
+
+| Gate | What was checked | Evidence |
+|---|---|---|
+| 0 | Public repository, MIT license, CI green, no `.env` file tracked, secret scanning and push protection on | [CI run](https://github.com/stvnn/stylesphere-cdp/actions/runs/46707134786) |
+| 1 | Reader role cannot insert or read `raw`. Twenty REST call returns 200 with an API key and 403 without. Bruno collection: 4 requests, 5 tests passed | [CI run](https://github.com/stvnn/stylesphere-cdp/actions/runs/46707134786) |
+
+## What phase 2 will generate
+
+The generator produces three customer sources with **different identifiers** for the same person, then degrades them with realistic noise. A ground truth table keeps the real identity of every row.
+
+| Source | Identifiers | Planned table |
+|---|---|---|
+| Web store | email, cookie | `raw.web_customers` |
+| Shops (POS) | full name, phone | `raw.pos_customers` |
+| Support | email, phone | `raw.support_contacts` |
+
+- **Noise:** mixed case, extra spaces, one-character typos, five phone formats, empty fields. Rates live in a versioned config file.
+- **Link between sources:** web and POS share no identifier. Support bridges them, so some people only match through a chain or a fuzzy name comparison.
+- **Also generated:** orders, order lines, products, stores, consents, support tickets and web, mobile and email events in Segment format.
+- **Planned marts:** spend, RFM buckets, observed customer lifetime value, category affinity, engagement scores, satisfaction.
+
+## Closest Salesforce Data 360 equivalents
+
+Working assumption, to be checked against the Salesforce documentation in phase 5.
+
+| Composable layer here | Closest Data 360 concept |
+|---|---|
+| `raw` loads from CSV and events | Data streams, Ingestion API |
+| `staging` and `core` models | Mapping of data lake objects to data model objects |
+| SQL identity rules | Identity resolution |
+| Loyalty score in `marts` | Calculated insights |
+| SQL segments | Segments |
+| Reverse ETL to Twenty | Activations, data actions |
+| Claude agent over MCP | Agentforce agent |
+
+## Decisions and rejected alternatives
+
+| Topic | Chosen | Rejected or deferred, and why |
+|---|---|---|
+| Event collection | Python generator now, Jitsu as an optional later step | Snowplow: Limited Use License since 2024. RudderStack server: Elastic License 2.0, not OSI approved |
+| Identity | SQL rules with `pg_trgm` and `levenshtein`, scored against ground truth | Splink kept for an optional comparison |
+| Data exchange | CSV, loaded with `COPY` into typed `raw` tables | Parquet only for exports to Power BI or DuckDB |
+| CRM | Twenty, self-hosted | Official Compose file is downloaded by a script, not committed (AGPL) |
+
+Architecture decision records live in [`docs/decisions/`](docs/decisions/).
+
+## Quick start (phase 1)
+
+Requirements: Docker Desktop. Commands below are for Windows PowerShell, from the repository root.
+
+**1. Warehouse**
+
+```powershell
+Copy-Item .env.example .env
+# fill the values in .env, then:
+docker compose --env-file .env -f infra/warehouse/docker-compose.yml up -d
+docker compose --env-file .env -f infra/warehouse/docker-compose.yml ps
+```
+
+**2. Twenty CRM**
+
+```powershell
+powershell -ExecutionPolicy Bypass -File infra/twenty/fetch-twenty.ps1
+# edit infra/twenty/.env: TAG, PG_DATABASE_PASSWORD, ENCRYPTION_KEY, SERVER_URL
+docker compose --env-file infra/twenty/.env -f infra/twenty/docker-compose.yml -f infra/twenty/docker-compose.override.yml up -d
+curl.exe -s -o NUL -w "%{http_code}" http://localhost:3000/healthz
+```
+
+- Set `PG_DATABASE_PASSWORD` yourself: Twenty falls back to `postgres` when it is empty.
+- The first start can take several minutes. If the server is reported unhealthy, run the same `up -d` again once it is healthy so the worker starts.
+- Twenty is bound to `127.0.0.1` by the override file.
+
+**3. REST collection**
+
+Create an API key in Twenty (Settings, Developers, API). It is shown once. Then run the [Bruno](https://www.usebruno.com/) collection in `api/twenty/`.
+
+A 10-minute start for a third party is the last gate of the project. It is not there yet.
 
 ## Repository layout
 
-- `infra/warehouse/` Postgres warehouse (Docker Compose and init script)
-- `infra/twenty/` Twenty CRM (override file and fetch script, the official Compose file is downloaded, not committed)
-- `api/twenty/` Bruno collection for the Twenty REST API
-- `ingestion/` synthetic data generator
-- `dbt/` dbt project
-- `reverse_etl/` scripts that push aggregates to the CRM
-- `bi/` Power BI project
-- `agents/` AI agent code
-- `docs/decisions/` architecture decision records
-- `docs/linkedin/` posting plan
+| Path | Content |
+|---|---|
+| `infra/warehouse/` | Postgres warehouse: Docker Compose and init script |
+| `infra/twenty/` | Twenty CRM: override file and fetch script |
+| `api/twenty/` | Bruno collection for the Twenty REST API |
+| `ingestion/` | Synthetic data generator (phase 2) |
+| `dbt/` | dbt project (phase 3) |
+| `reverse_etl/` | Scripts that push aggregates to the CRM (phase 4) |
+| `bi/` | Power BI project (phase 4) |
+| `agents/` | AI agent code (phase 5) |
+| `docs/` | Roadmap, decisions, assets |
 
 ## Rules
 
 - No real personal data. Synthetic data only.
 - No secret in Git. Copy `.env.example` to `.env` and fill it locally.
 - The CRM receives aggregates and scores only, never raw click history.
+- AI agents receive pseudonymized data only.
+- Customers without consent are excluded from every activation.
 
 ## License
 
-MIT
+[MIT](LICENSE)

@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="320" viewBox="0 0 1280 320">
+<defs>
+<linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0B1220"/><stop offset="1" stop-color="#101B33"/></linearGradient>
+<linearGradient id="acc" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#2DD4BF"/><stop offset="1" stop-color="#818CF8"/></linearGradient>
+<radialGradient id="sph" cx="0.35" cy="0.3" r="0.9"><stop offset="0" stop-color="#1B2A4A"/><stop offset="1" stop-color="#0B1220"/></radialGradient>
+<pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M40 0H0V40" fill="none" stroke="#FFFFFF" stroke-opacity="0.04" stroke-width="1"/></pattern>
+</defs>
+<rect width="1280" height="320" fill="url(#bg)"/>
+<rect width="1280" height="320" fill="url(#grid)"/>
+<rect x="0" y="0" width="1280" height="6" fill="url(#acc)"/>
+<circle cx="1070.0" cy="160.0" r="118.0" fill="url(#sph)" stroke="url(#acc)" stroke-width="2"/>
+<ellipse cx="1070.0" cy="160.0" rx="33.0" ry="118.0" fill="none" stroke="#2DD4BF" stroke-opacity="0.35" stroke-width="1.2"/>
+<ellipse cx="1070.0" cy="160.0" rx="68.4" ry="118.0" fill="none" stroke="#2DD4BF" stroke-opacity="0.35" stroke-width="1.2"/>
+<ellipse cx="1070.0" cy="160.0" rx="101.5" ry="118.0" fill="none" stroke="#2DD4BF" stroke-opacity="0.35" stroke-width="1.2"/>
+<ellipse cx="1070.0" cy="95.1" rx="98.5" ry="15.8" fill="none" stroke="#818CF8" stroke-opacity="0.35" stroke-width="1.2"/>
+<ellipse cx="1070.0" cy="136.4" rx="115.6" ry="18.5" fill="none" stroke="#818CF8" stroke-opacity="0.35" stroke-width="1.2"/>
+<ellipse cx="1070.0" cy="183.6" rx="115.6" ry="18.5" fill="none" stroke="#818CF8" stroke-opacity="0.35" stroke-width="1.2"/>
+<ellipse cx="1070.0" cy="224.9" rx="98.5" ry="15.8" fill="none" stroke="#818CF8" stroke-opacity="0.35" stroke-width="1.2"/>
+<line x1="1005.1" y1="106.9" x2="1081.8" y2="77.4" stroke="#F472B6" stroke-opacity="0.75" stroke-width="1.6"/>
+<line x1="1081.8" y1="77.4" x2="1140.8" y2="130.5" stroke="#F472B6" stroke-opacity="0.75" stroke-width="1.6"/>
+<line x1="1005.1" y1="106.9" x2="1040.5" y2="165.9" stroke="#F472B6" stroke-opacity="0.75" stroke-width="1.6"/>
+<line x1="1040.5" y1="165.9" x2="1111.3" y2="201.3" stroke="#F472B6" stroke-opacity="0.75" stroke-width="1.6"/>
+<line x1="1140.8" y1="130.5" x2="1111.3" y2="201.3" stroke="#F472B6" stroke-opacity="0.75" stroke-width="1.6"/>
+<line x1="1040.5" y1="165.9" x2="999.2" y2="219.0" stroke="#F472B6" stroke-opacity="0.75" stroke-width="1.6"/>
+<line x1="1111.3" y1="201.3" x2="1075.9" y2="242.6" stroke="#F472B6" stroke-opacity="0.75" stroke-width="1.6"/>
+<line x1="999.2" y1="219.0" x2="1075.9" y2="242.6" stroke="#F472B6" stroke-opacity="0.75" stroke-width="1.6"/>
+<line x1="1081.8" y1="77.4" x2="1040.5" y2="165.9" stroke="#F472B6" stroke-opacity="0.75" stroke-width="1.6"/>
+<circle cx="1005.1" cy="106.9" r="4.1" fill="#2DD4BF"/>
+<circle cx="1081.8" cy="77.4" r="4.1" fill="#818CF8"/>
+<circle cx="1140.8" cy="130.5" r="4.1" fill="#F472B6"/>
+<circle cx="1040.5" cy="165.9" r="4.1" fill="#2DD4BF"/>
+<circle cx="1111.3" cy="201.3" r="4.1" fill="#818CF8"/>
+<circle cx="999.2" cy="219.0" r="4.1" fill="#F472B6"/>
+<circle cx="1075.9" cy="242.6" r="4.1" fill="#2DD4BF"/>
+<text x="64" y="78" font-size="15" letter-spacing="3" fill="#2DD4BF" font-family="Inter, DejaVu Sans, sans-serif" font-weight="600">OPEN SOURCE  /  SYNTHETIC DATA  /  BUILT IN PUBLIC</text>
+<text x="64" y="152" font-size="64" fill="#FFFFFF" font-family="Inter, DejaVu Sans, sans-serif" font-weight="800">StyleSphere CDP</text>
+<text x="64" y="196" font-size="22" fill="#A9B8D0" font-family="Inter, DejaVu Sans, sans-serif">A composable customer data platform for a fictional fashion retailer</text>
+<rect x="64" y="232" width="104" height="40" rx="20.0" fill="#111B2E" stroke="url(#acc)" stroke-width="1.5"/>
+<text x="116.0" y="257.95" text-anchor="middle" font-size="17" fill="#E6EDF7" font-family="Inter, DejaVu Sans, sans-serif" font-weight="600">raw</text>
+<path d="M178.0 252.0 L192.0 252.0 M187.0 247.0 L192.0 252.0 L187.0 257.0" stroke="#8FA3BF" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="202" y="232" width="104" height="40" rx="20.0" fill="#111B2E" stroke="url(#acc)" stroke-width="1.5"/>
+<text x="254.0" y="257.95" text-anchor="middle" font-size="17" fill="#E6EDF7" font-family="Inter, DejaVu Sans, sans-serif" font-weight="600">staging</text>
+<path d="M316.0 252.0 L330.0 252.0 M325.0 247.0 L330.0 252.0 L325.0 257.0" stroke="#8FA3BF" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="340" y="232" width="104" height="40" rx="20.0" fill="#111B2E" stroke="url(#acc)" stroke-width="1.5"/>
+<text x="392.0" y="257.95" text-anchor="middle" font-size="17" fill="#E6EDF7" font-family="Inter, DejaVu Sans, sans-serif" font-weight="600">core</text>
+<path d="M454.0 252.0 L468.0 252.0 M463.0 247.0 L468.0 252.0 L463.0 257.0" stroke="#8FA3BF" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="478" y="232" width="104" height="40" rx="20.0" fill="#111B2E" stroke="url(#acc)" stroke-width="1.5"/>
+<text x="530.0" y="257.95" text-anchor="middle" font-size="17" fill="#E6EDF7" font-family="Inter, DejaVu Sans, sans-serif" font-weight="600">marts</text>
+</svg>

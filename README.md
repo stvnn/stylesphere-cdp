@@ -9,9 +9,7 @@
   <img src="https://img.shields.io/badge/status-work%20in%20progress-F472B6" alt="Work in progress">
 </p>
 
-**StyleSphere CDP** is a customer data platform (CDP) built end to end with open source tools, in public, for a fictional fashion retailer. B2C only: a web store and physical shops. All data is synthetic.
-
-Every phase ends with a **gate**: a short list of checks that must pass, with evidence (command output or a CI run). No evidence, no progress.
+**StyleSphere** is a fictional B2C fashion retailer with a web store and physical shops. This repository builds a composable customer data platform (CDP) around its CRM, in public, with open source tools: a Postgres warehouse, dbt for transformation and identity, and Twenty as the CRM that receives the results. B2C only. All data is synthetic. No evidence, no progress.
 
 ## Why this project
 

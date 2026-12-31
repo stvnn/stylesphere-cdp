@@ -8,7 +8,7 @@ Pace: about 4 hours per week for the project until the Agentforce exam, then abo
 |---|---|---|---|---|
 | 0 | 24 Nov | Repository, CI, secrets hygiene | CI green, no tracked `.env` | Pass (2026-11-24) |
 | 1 | 24 Nov to 7 Dec | Docker: Postgres warehouse and Twenty, REST collection | Services healthy, API 200, read-only role cannot write | Pass (2026-11-25). Salesforce Developer Edition org still to create |
-| 2 | 8 to 28 Dec | Synthetic data with ground truth in `raw` | Same seed gives same counts, 0 orphan rows, noise rates measured | In progress, step 2 delivered for review |
+| 2 | 8 to 28 Dec | Synthetic data with ground truth in `raw` | Same seed gives same counts, 0 orphan rows, noise rates measured | Pass with reservations (2026-12-31). Email events, consent test, mobile and utm_source move to step 2b |
 | 2b | Start of phase 3 | Email events with consent test, mobile events, `utm_source` | Consent test passes, lot B inputs available | Not started |
 | 3 | After the exam, 3 weeks | dbt: staging, identity, core, marts, base governance | `dbt build` 0 failures, precision and recall measured | Not started |
 | 4 | 2 weeks | Reverse ETL to Twenty, Power BI report, erasure scenario | Second run changes 0 records, field contract test passes | Not started |

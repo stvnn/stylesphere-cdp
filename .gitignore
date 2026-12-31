@@ -22,7 +22,7 @@ dbt/logs/
 logs/
 
 # Generated data and local volumes
-data/
+/data/
 *.parquet
 infra/volumes/
 
@@ -33,3 +33,6 @@ infra/volumes/
 # Twenty (AGPL): fichiers telecharges, non versionnes
 infra/twenty/docker-compose.yml
 infra/twenty/.env
+
+# Python packaging
+*.egg-info/

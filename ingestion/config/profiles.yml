@@ -1,0 +1,11 @@
+# Volume profiles. "customers" is the number of true people (ground truth).
+# Source rows are more numerous: a person can appear in several sources,
+# and some people are duplicated inside a source.
+default_seed: 42
+profiles:
+  ci:
+    customers: 500      # fast CI run
+  dev:
+    customers: 5000     # working profile
+  bench:
+    customers: 10000    # identity performance benchmark (phase 3)

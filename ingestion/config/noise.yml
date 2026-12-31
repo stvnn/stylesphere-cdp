@@ -1,0 +1,32 @@
+# Noise applied AFTER the ground truth is generated, on each source copy.
+# Every rate is a probability per field value. Same seed gives the same output.
+# Starting values from schema v2 (proposal, tune here and re-run).
+#
+# Fields: name (first name, last name, POS full name), email, phone.
+# Order of application: empty, phone format, typo, bad_domain, mixed_case, extra_spaces.
+# Rates of the other rules are counted on values that were not emptied.
+rules:
+  mixed_case:
+    rate: 0.20
+    fields: [name, email]
+  extra_spaces:
+    rate: 0.10
+    fields: [name, email, phone]
+  typo:                      # one character: delete, insert a copy, or substitute (Levenshtein distance 1)
+    rate: 0.05
+    fields: [name, email]    # for email, only the local part (before the @)
+  bad_domain:                # missing dot, or two letters swapped in the domain name
+    rate: 0.02
+    fields: [email]
+  empty:
+    rates:
+      phone: 0.10
+      email: 0.05
+
+# Phone formats are always applied, with equal shares.
+phone_formats:
+  - intl_spaced        # +41 79 123 45 67
+  - national_compact   # 0791234567
+  - intl_00            # 0041791234567
+  - national_dashes    # 079-123-45-67
+  - national_parens    # (079) 123 45 67

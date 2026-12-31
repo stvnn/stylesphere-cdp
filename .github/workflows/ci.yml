@@ -30,3 +30,59 @@ jobs:
             echo "Long dash found in a markdown file."
             exit 1
           fi
+
+  ingestion:
+    # Phase 2: generator tests, then the CI profile is generated and loaded into an ephemeral Postgres.
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: ci_admin
+          POSTGRES_PASSWORD: ci_only_admin_password
+          POSTGRES_DB: stylesphere
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U ci_admin -d stylesphere"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 12
+    env:
+      WAREHOUSE_HOST: localhost
+      WAREHOUSE_PORT: "5432"
+      WAREHOUSE_DB: stylesphere
+      WAREHOUSE_WRITER_USER: stylesphere_writer
+      WAREHOUSE_WRITER_PASSWORD: ci_only_writer_password
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: ingestion/pyproject.toml
+
+      - name: Install the generator
+        run: pip install -e "ingestion[dev]"
+
+      - name: Unit tests
+        run: pytest -q ingestion
+
+      - name: Raw DDL in sync with schema.py
+        run: stylesphere-gen ddl --check
+
+      - name: Create roles and schemas (same init script as the local warehouse)
+        env:
+          PGHOST: localhost
+          PGPASSWORD: ci_only_admin_password
+          POSTGRES_USER: ci_admin
+          POSTGRES_DB: stylesphere
+          WRITER_USER: stylesphere_writer
+          WRITER_PASSWORD: ci_only_writer_password
+          READER_USER: stylesphere_reader
+          READER_PASSWORD: ci_only_reader_password
+        run: bash infra/warehouse/init/01-init.sh
+
+      - name: Gate 2 on the ci profile (two runs, checks, COPY into raw, checks in SQL)
+        run: stylesphere-gen gate --profiles ci --load ci

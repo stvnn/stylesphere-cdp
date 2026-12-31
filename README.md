@@ -54,8 +54,8 @@ Two Postgres roles on the warehouse. The **writer** owns the four schemas and is
 |---|---|---|
 | 0 | Repository, CI, secrets hygiene | ✅ Gate 0 passed |
 | 1 | Docker: Postgres warehouse and Twenty CRM, REST API collection | ✅ Gate 1 passed |
-| 2 | Synthetic data with ground truth, loaded into `raw` | ⏭️ Next |
-| 3 | dbt models, identity resolution, marts, tests | ⬜ Planned |
+| 2 | Synthetic data with ground truth, loaded into `raw` | ✅ Gate 2 passed with reservations |
+| 3 | dbt models, identity resolution, marts, tests | ⏭️ Next |
 | 4 | Reverse ETL to the CRM, Power BI report | ⬜ Planned |
 | 5 | Salesforce org mirror, MCP server and AI agent | ⬜ Planned |
 
@@ -65,12 +65,15 @@ Two Postgres roles on the warehouse. The **writer** owns the four schemas and is
 |---|---|---|
 | 0 | Public repository, MIT license, CI green, no `.env` file tracked, secret scanning and push protection on | [CI run](https://github.com/stvnn/stylesphere-cdp/actions/runs/46707134786) |
 | 1 | Reader role cannot insert or read `raw`. Twenty REST call returns 200 with an API key and 403 without. Bruno collection: 4 requests, 5 tests passed | [CI run](https://github.com/stvnn/stylesphere-cdp/actions/runs/46707134786) |
+| 2 | Same seed gives the same row counts and file hashes on three profiles (500, 5,000 and 10,000 people). 12 to 14 checks passed, 0 failed, 1 skipped (email consent test, step 2b). Rows loaded into `raw` equal the CSV rows, 0 orphan rows in SQL. CI runs the 500-person profile on every pull request | [Pull request #3](https://github.com/stvnn/stylesphere-cdp/pull/3), [CI run](https://github.com/stvnn/stylesphere-cdp/actions/runs/52942212586) |
 
-## What phase 2 will generate
+Gate 2 reservations: email events, mobile device and `utm_source` are moved to step 2b, at the start of phase 3. The 5,000 and 10,000-person results come from a local run on Windows, reported in the pull request.
+
+## What phase 2 generates
 
 The generator produces three customer sources with **different identifiers** for the same person, then degrades them with realistic noise. A ground truth table keeps the real identity of every row.
 
-| Source | Identifiers | Planned table |
+| Source | Identifiers | Table |
 |---|---|---|
 | Web store | email, cookie | `raw.web_customers` |
 | Shops (POS) | full name, phone | `raw.pos_customers` |
@@ -78,7 +81,9 @@ The generator produces three customer sources with **different identifiers** for
 
 - **Noise:** mixed case, extra spaces, one-character typos, five phone formats, empty fields. Rates live in a versioned config file.
 - **Link between sources:** web and POS share no identifier. Support bridges them, so some people only match through a chain or a fuzzy name comparison.
-- **Also generated:** orders, order lines, products, stores, consents, support tickets and web, mobile and email events in Segment format.
+- **Ground truth:** `raw.truth_identity` links every source row to its real person and flags injected duplicates. `raw.truth_person` holds the clean record and a latent engagement level (low, medium, high).
+- **Also generated:** orders, order lines, products, stores, consents, support tickets and web events in Segment format (identify, page, track).
+- **Coming in step 2b:** email events with a consent test, mobile device and `utm_source`. The columns exist in `raw.events` and are empty for now.
 - **Planned marts:** spend, RFM buckets, observed customer lifetime value, category affinity, engagement scores, satisfaction.
 
 ## Closest Salesforce Data 360 equivalents
@@ -135,6 +140,18 @@ curl.exe -s -o NUL -w "%{http_code}" http://localhost:3000/healthz
 **3. REST collection**
 
 Create an API key in Twenty (Settings, Developers, API). It is shown once. Then run the [Bruno](https://www.usebruno.com/) collection in `api/twenty/`.
+
+## Quick start (phase 2)
+
+Requirements: Python 3.10 or newer. Loading data into the warehouse also needs the phase 1 warehouse running. Commands are for Windows PowerShell, from the repository root.
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts/phase2/setup.ps1
+powershell -ExecutionPolicy Bypass -File scripts/phase2/generate.ps1 -DataProfile ci
+powershell -ExecutionPolicy Bypass -File scripts/phase2/verify.ps1 -DataProfile ci
+```
+
+Generated files go to `data/out/`, which Git ignores. To load a profile into the warehouse and run the full gate, see [`docs/data/phase2-commands.md`](docs/data/phase2-commands.md).
 
 A 10-minute start for a third party is the last gate of the project. It is not there yet.
 
